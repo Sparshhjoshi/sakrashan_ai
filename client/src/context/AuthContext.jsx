@@ -60,6 +60,32 @@ export const AuthProvider = ({ children }) => {
 
 
 
+  const register = async (name, email, password) => {
+    const response = await API.post("/auth/register", {
+      name,
+      email,
+      password,
+    });
+
+    const { token: jwtToken, user } = response.data;
+
+    // Support both common backend responses:
+    // 1) registration returns token + user -> log in immediately
+    // 2) registration returns only success/user -> send user to login
+    if (jwtToken && user) {
+      localStorage.setItem("token", jwtToken);
+      localStorage.setItem("user", JSON.stringify(user));
+
+      setToken(jwtToken);
+      setUser(user);
+
+      return { token: jwtToken, user };
+    }
+
+    return response.data;
+  };
+
+
   const logout = () => {
 
     localStorage.removeItem("token");
@@ -81,6 +107,7 @@ export const AuthProvider = ({ children }) => {
         token,
         loading,
         login,
+        register,
         logout,
         isAuthenticated: !!token
       }}

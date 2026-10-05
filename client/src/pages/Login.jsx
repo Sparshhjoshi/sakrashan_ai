@@ -1,6 +1,6 @@
 // C:\PoliceAI-Command-Center\client\src\pages\Login.jsx
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 const Login = () => {
@@ -11,6 +11,8 @@ const Login = () => {
 
   const { login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const successMessage = location.state?.message || "";
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -34,6 +36,12 @@ const Login = () => {
         className="bg-slate-900 p-8 rounded-xl text-white w-96"
       >
         <h1 className="text-2xl font-bold mb-6">Police AI Login</h1>
+
+        {successMessage && (
+          <div className="bg-emerald-900/50 border border-emerald-500 text-emerald-300 text-sm p-3 rounded mb-4">
+            {successMessage}
+          </div>
+        )}
 
         {error && (
           <div className="bg-red-900/50 border border-red-500 text-red-300 text-sm p-3 rounded mb-4">
@@ -62,10 +70,21 @@ const Login = () => {
         <button
           type="submit"
           disabled={submitting}
-          className="w-full bg-blue-600 p-3 rounded disabled:opacity-50"
+          className="w-full bg-blue-600 hover:bg-blue-700 p-3 rounded disabled:opacity-50"
         >
           {submitting ? "Logging in..." : "Login"}
         </button>
+
+        <p className="text-center text-sm text-slate-400 mt-5">
+          Don't have an account?{" "}
+          <button
+            type="button"
+            onClick={() => navigate("/register")}
+            className="text-blue-400 hover:text-blue-300 font-medium"
+          >
+            Create Officer Account
+          </button>
+        </p>
       </form>
     </div>
   );
