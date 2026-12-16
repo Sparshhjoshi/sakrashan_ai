@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🚔 Police AI Command Center
+# 🚔 Sarakshan AI
 
 ### An AI-Powered Police Surveillance, Prediction & Case Management Platform
 
