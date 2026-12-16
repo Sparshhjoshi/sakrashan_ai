@@ -68,7 +68,7 @@ const Register = () => {
       >
         <h1 className="text-2xl font-bold mb-2">Create Officer Account</h1>
         <p className="text-slate-400 text-sm mb-6">
-          Register to access the Police AI Command Center.
+          Register to access Sarakshan (संरक्षण).
         </p>
 
         {error && (

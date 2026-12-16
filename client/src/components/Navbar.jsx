@@ -75,7 +75,7 @@ const Navbar = () => {
 
         <div>
           <h1 className="text-xl font-bold">
-            Police AI Command Center
+            Sarakshan (संरक्षण)
           </h1>
 
           <p className="text-xs text-slate-400">

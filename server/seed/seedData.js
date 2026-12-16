@@ -20,7 +20,7 @@ const connectDB = async () => {
     await Vehicle.deleteMany();
     await Camera.deleteMany();
 
-    const crimes = await Crime.insertMany([
+    const crimeArray = [
       {
         crimeType: "Robbery",
         location: "Sector 15",
@@ -45,7 +45,21 @@ const connectDB = async () => {
         severity: "critical",
         riskScore: 90,
       },
-    ]);
+    ];
+
+    // Generate 20 clustered crimes to trigger DBSCAN Hotspot + Blind Spot in an unmonitored area
+    for (let i = 0; i < 20; i++) {
+      crimeArray.push({
+        crimeType: "Theft",
+        location: "Unmonitored Zone",
+        latitude: 26.84 + (Math.random() * 0.005 - 0.0025), // Cluster around 26.84
+        longitude: 80.93 + (Math.random() * 0.005 - 0.0025), // Cluster around 80.93
+        severity: "high",
+        riskScore: 75,
+      });
+    }
+
+    const crimes = await Crime.insertMany(crimeArray);
 
     const alerts = await Alert.insertMany([
       {
@@ -95,7 +109,7 @@ const connectDB = async () => {
         latitude: 26.85,
         longitude: 80.95,
         status: "online",
-        streamUrl: "/streams/sector15.mp4",
+        streamUrl: "webcam",
       },
       {
         cameraName: "Camera Market",

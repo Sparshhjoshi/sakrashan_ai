@@ -45,8 +45,8 @@ const Sidebar = () => {
         </div>
 
         <div>
-          <h2 className="text-2xl font-bold tracking-wide">POLICE AI</h2>
-          <p className="text-xs text-slate-400">Command Center</p>
+          <h2 className="text-2xl font-bold tracking-wide">SARAKSHAN</h2>
+          <p className="text-xs text-slate-400">संरक्षण Platform</p>
         </div>
       </div>
 

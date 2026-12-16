@@ -61,45 +61,38 @@ const crimeGraph = await Crime.aggregate([
 
 
 // Map locations
-
 const locations = await Crime.find()
+.select("latitude longitude crimeType severity")
+.limit(100);
 
-.select(
+let hotspots = [];
+let blindspots = [];
 
-"latitude longitude crimeType severity"
-
-)
-
-.limit(50);
-
-
-
+try {
+  const axios = require("axios");
+  const aiResponse = await axios.post("http://127.0.0.1:8000/spatial-analysis", {
+    crimes: locations,
+    cameras: cameras
+  });
+  
+  if (aiResponse.data) {
+    hotspots = aiResponse.data.hotspots || [];
+    blindspots = aiResponse.data.blind_spots || [];
+  }
+} catch (aiError) {
+  console.error("AI Spatial Analysis Error:", aiError.message);
+}
 
 res.status(200).json({
-
-
-success:true,
-
-
-totalCrimes,
-
-
-alerts:activeAlerts,
-
-
-vehicles,
-
-
-cameras,
-
-
-crimeGraph,
-
-
-locations
-
-
-
+  success:true,
+  totalCrimes,
+  alerts:activeAlerts,
+  vehicles,
+  cameras,
+  crimeGraph,
+  locations,
+  hotspots,
+  blindspots
 });
 
 

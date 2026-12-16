@@ -36,3 +36,19 @@ def predict(request: CrimeRiskRequest):
         )
     except KeyError as e:
         raise HTTPException(status_code=400, detail=f"Missing required field: {e}")
+
+class LocationItem(BaseModel):
+    latitude: float
+    longitude: float
+
+class SpatialRequest(BaseModel):
+    crimes: list[LocationItem]
+    cameras: list[LocationItem]
+
+@router.post("/spatial-analysis")
+def spatial_analysis(request: SpatialRequest):
+    from model_service import analyze_hotspots
+    try:
+        return analyze_hotspots(request.crimes, request.cameras)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))

@@ -47,7 +47,7 @@ const Dashboard = () => {
           {/* Header */}
           <div>
             <h1 className="text-3xl font-bold text-white">
-              AI Police Command Center
+              Sarakshan (संरक्षण) Dashboard
             </h1>
 
             <p className="text-slate-400 mt-1">
@@ -61,7 +61,11 @@ const Dashboard = () => {
           {/* Map + AI */}
           <div className="grid xl:grid-cols-3 gap-6">
             <div className="xl:col-span-2">
-              <MapView locations={data?.locations} />
+              <MapView 
+                locations={data?.locations} 
+                hotspots={data?.hotspots} 
+                blindspots={data?.blindspots} 
+              />
             </div>
 
             <AIStatusPanel />

@@ -4,6 +4,9 @@ from datetime import datetime
 
 import joblib
 import pandas as pd
+import numpy as np
+import math
+from sklearn.cluster import DBSCAN
 
 BASE_DIR = os.path.dirname(os.path.dirname(__file__))
 MODEL_DIR = os.path.join(BASE_DIR, "crime_prediction", "models")
@@ -14,6 +17,7 @@ area_encoder = joblib.load(os.path.join(MODEL_DIR, "area_encoder.pkl"))
 day_encoder = joblib.load(os.path.join(MODEL_DIR, "day_encoder.pkl"))
 crime_encoder = joblib.load(os.path.join(MODEL_DIR, "crime_type_encoder.pkl"))
 weather_encoder = joblib.load(os.path.join(MODEL_DIR, "weather_encoder.pkl"))
+
 
 RISK_LEVELS = {0: "LOW", 1: "MEDIUM", 2: "HIGH"}
 
@@ -97,3 +101,110 @@ def predict_crime(data: dict) -> dict:
             "population_density": population_density,
         },
     }
+
+def calculate_distance(lat1, lon1, lat2, lon2):
+    # Haversine formula in meters
+    R = 6371e3
+    phi1 = math.radians(lat1)
+    phi2 = math.radians(lat2)
+    delta_phi = math.radians(lat2 - lat1)
+    delta_lambda = math.radians(lon2 - lon1)
+    a = math.sin(delta_phi/2.0)**2 + math.cos(phi1) * math.cos(phi2) * math.sin(delta_lambda/2.0)**2
+    c = 2 * math.atan2(math.sqrt(a), math.sqrt(1-a))
+    return R * c
+
+def find_optimal_camera_placements(cluster_coords, coverage_radius=150, max_cameras=5):
+    """
+    Solves a Greedy Set-Covering Problem.
+    Selects multiple optimal locations until all crimes are covered or max_cameras is reached.
+    """
+    min_lat, min_lon = np.min(cluster_coords, axis=0)
+    max_lat, max_lon = np.max(cluster_coords, axis=0)
+    
+    # 10x10 Grid over bounding box
+    lat_steps = np.linspace(min_lat, max_lat, 10)
+    lon_steps = np.linspace(min_lon, max_lon, 10)
+    candidates = [(lat, lon) for lat in lat_steps for lon in lon_steps]
+    
+    # Convert numpy arrays to list of tuples for easier removal
+    uncovered_crimes = [(float(c[0]), float(c[1])) for c in cluster_coords]
+    selected_cameras = []
+    
+    while uncovered_crimes and len(selected_cameras) < max_cameras:
+        best_candidate = None
+        best_covered_crimes = []
+        
+        for cand_lat, cand_lon in candidates:
+            covered = []
+            for c_lat, c_lon in uncovered_crimes:
+                if calculate_distance(cand_lat, cand_lon, c_lat, c_lon) <= coverage_radius:
+                    covered.append((c_lat, c_lon))
+            
+            if len(covered) > len(best_covered_crimes):
+                best_covered_crimes = covered
+                best_candidate = (cand_lat, cand_lon)
+                
+        if not best_candidate or len(best_covered_crimes) == 0:
+            break
+            
+        selected_cameras.append({
+            "latitude": float(best_candidate[0]),
+            "longitude": float(best_candidate[1]),
+            "crimes_covered": len(best_covered_crimes)
+        })
+        
+        # Remove covered crimes
+        uncovered_crimes = [c for c in uncovered_crimes if c not in best_covered_crimes]
+        
+    return selected_cameras
+
+def analyze_hotspots(crimes, cameras):
+    if not crimes:
+        return {"hotspots": [], "blind_spots": []}
+        
+    coords = np.array([[c.latitude, c.longitude] for c in crimes])
+    
+    # DBSCAN: eps roughly 0.01 degrees (~1km), min_samples=3
+    db = DBSCAN(eps=0.01, min_samples=3).fit(coords)
+    labels = db.labels_
+    
+    hotspots = []
+    blind_spots = []
+    
+    unique_labels = set(labels)
+    for k in unique_labels:
+        if k == -1:
+            continue # Noise
+            
+        cluster_mask = (labels == k)
+        cluster_coords = coords[cluster_mask]
+        
+        # Center of cluster
+        center_lat = np.mean(cluster_coords[:, 0])
+        center_lon = np.mean(cluster_coords[:, 1])
+        incident_count = len(cluster_coords)
+        
+        hotspot = {
+            "latitude": float(center_lat),
+            "longitude": float(center_lon),
+            "incident_count": int(incident_count),
+            "radius": 400
+        }
+        hotspots.append(hotspot)
+        
+        # Check blind spot
+        is_blind = True
+        for cam in cameras:
+            dist = calculate_distance(center_lat, center_lon, cam.latitude, cam.longitude)
+            if dist < 800: # If a camera is within 800m, it's not a blind spot
+                is_blind = False
+                break
+                
+        if is_blind:
+            optimal_cams = find_optimal_camera_placements(cluster_coords, coverage_radius=150, max_cameras=5)
+            
+            hotspot["priority_score"] = int(incident_count * 10)
+            hotspot["optimal_cameras"] = optimal_cams
+            blind_spots.append(hotspot)
+            
+    return {"hotspots": hotspots, "blind_spots": blind_spots}

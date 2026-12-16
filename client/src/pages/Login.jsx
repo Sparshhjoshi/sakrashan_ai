@@ -35,7 +35,7 @@ const Login = () => {
         onSubmit={handleSubmit}
         className="bg-slate-900 p-8 rounded-xl text-white w-96"
       >
-        <h1 className="text-2xl font-bold mb-6">Police AI Login</h1>
+        <h1 className="text-2xl font-bold mb-6">Sarakshan (संरक्षण) Login</h1>
 
         {successMessage && (
           <div className="bg-emerald-900/50 border border-emerald-500 text-emerald-300 text-sm p-3 rounded mb-4">
