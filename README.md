@@ -332,9 +332,9 @@ This project was built to demonstrate practical, interview-ready fluency across 
 
 ## 👤 Author
 
-**[Your Name]**
+**Sparsh Joshi**
 
-[LinkedIn](#) · [GitHub](#) · [Email](#)
+
 
 ---
 
